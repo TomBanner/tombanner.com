@@ -6,7 +6,7 @@ window.TB = {
   INSTAGRAM: "https://www.instagram.com/tom_banner_/",
   releases: {
     "unclear": {
-      title: "Unclear", kind: "EP", label: "Musique de Lune",
+      title: "Unclear", kind: "", label: "",
       art: "/assets/unclear.jpg",
       tracks: ["Lost Highway", "Gone", "Where I Want to Be", "A Long Road", "Friend of Mine"],
       links: { spotify: "https://open.spotify.com/album/4d2vuclFm6b3U442EPtxSb", apple: "https://music.apple.com/album/unclear-ep/6835643971", beatport: "https://www.beatport.com/release/unclear/7727410", youtube: "", soundcloud: "" }

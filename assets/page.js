@@ -26,8 +26,8 @@
     if (!links.length && TB.ARTIST_SPOTIFY) { r.links = {spotify: TB.ARTIST_SPOTIFY}; links = ["spotify"]; }
     document.getElementById("app").innerHTML =
       '<img class="art" src="'+esc(r.art)+'" alt="'+esc(r.title)+' cover art" width="600" height="600">'+
-      '<p class="kind">'+esc(r.kind)+(r.label? ' · '+esc(r.label):'')+'</p>'+
-      '<h1>'+esc(r.title)+'</h1><p class="by">Tom Banner</p>'+
+      (r.kind? '<p class="kind">'+esc(r.kind)+(r.label? ' · '+esc(r.label):'')+'</p>':'')+
+      '<h1'+(r.kind?'':' style="margin-top:24px"')+'>'+esc(r.title)+'</h1><p class="by">Tom Banner</p>'+
       '<div class="btns">'+links.map(function(k,i){return '<a class="btn'+(i===0?' main':'')+'" data-p="'+k+'" href="'+esc(r.links[k])+'">'+(i===0?'Listen on ':'')+NAMES[k]+'</a>';}).join('')+'</div>'+
       (r.tracks? '<ol class="tracks">'+r.tracks.map(function(t){var s=t.toLowerCase().replace(/ /g,"-");return '<li><a href="/'+s+'/">'+esc(t)+'</a></li>';}).join('')+'</ol>':'<p class="more"><a href="/unclear/">Hear the whole EP</a></p>');
     document.title = r.title + " · Tom Banner";
