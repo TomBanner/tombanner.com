@@ -8,12 +8,17 @@
 
   // ---- consent + Meta pixel (loads only after Accept) ----
   var KEY = "tb-consent";
+  // traffic source: Meta ads add fbclid; utm_source if set; else referrer or direct (stored for the visit)
+  var SRC = (function(){ try {
+    var q = new URLSearchParams(location.search), v = q.get('fbclid') ? 'meta_ad' : (q.get('utm_source') || '');
+    if (!v) { v = sessionStorage.getItem('tb-src') || (document.referrer ? (new URL(document.referrer)).hostname.replace(/^www\./,'') : 'direct'); }
+    sessionStorage.setItem('tb-src', v); return v; } catch(e){ return 'unknown'; } })();
   function getC(){ try { return localStorage.getItem(KEY); } catch(e){ return null; } }
   function setC(v){ try { localStorage.setItem(KEY, v); } catch(e){} }
   function loadPixel(){
     if (!TB.PIXEL_ID || window.fbq) return;
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', TB.PIXEL_ID); fbq('track','PageView',{release: slug});
+    fbq('init', TB.PIXEL_ID); fbq('track','PageView',{release: slug, source: SRC});
   }
   function banner(){
     if (getC() || !TB.PIXEL_ID) { if (getC()==="yes") loadPixel(); return; }
@@ -39,8 +44,8 @@
     var a = e.target.closest && e.target.closest("a.btn"); if(!a) return;
     if (window.fbq) {
       e.preventDefault();
-      fbq('trackCustom','StreamClick',{platform:a.dataset.p, release:slug});
-      if (a.dataset.p==="spotify") fbq('track','Lead',{content_name:slug});
+      fbq('trackCustom','StreamClick',{platform:a.dataset.p, release:slug, source:SRC});
+      if (a.dataset.p==="spotify") fbq('track','Lead',{content_name:slug, source:SRC});
       setTimeout(function(){ location.href = a.href; }, 300);
     }
   });
