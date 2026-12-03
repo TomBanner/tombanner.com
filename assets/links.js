@@ -9,7 +9,7 @@ window.TB = {
       title: "Unclear", kind: "", label: "",
       art: "/assets/unclear.jpg",
       tracks: ["Lost Highway", "Gone", "Where I Want to Be", "A Long Road", "Friend of Mine"],
-      links: { spotify: "https://open.spotify.com/album/4d2vuclFm6b3U442EPtxSb", apple: "https://music.apple.com/album/unclear-ep/6835643971", beatport: "https://www.beatport.com/release/unclear/7727410", youtube: "", soundcloud: "" }
+      links: { spotify: "https://open.spotify.com/album/4d2vuclFm6b3U442EPtxSb", apple: "", beatport: "https://www.beatport.com/release/unclear/7727410", youtube: "", soundcloud: "" }
     },
     "lost-highway":       { title: "Lost Highway",       kind: "From the Unclear EP", art: "/assets/unclear.jpg", links: { spotify: "https://open.spotify.com/track/1fpzgHCJIxL238s9JTHcrp", apple: "", beatport: "https://www.beatport.com/release/unclear/7727410", youtube: "" } },
     "gone":               { title: "Gone",               kind: "From the Unclear EP", art: "/assets/unclear.jpg", links: { spotify: "https://open.spotify.com/track/0HcmQZj22gOqE8Tu4wEzqp", apple: "", beatport: "https://www.beatport.com/release/unclear/7727410", youtube: "" } },
