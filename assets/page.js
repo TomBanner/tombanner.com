@@ -42,6 +42,7 @@
   }
   document.addEventListener("click", function(e){
     var a = e.target.closest && e.target.closest("a.btn"); if(!a) return;
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({path: 'click/'+a.dataset.p+'/'+slug, title: a.dataset.p+' tap on '+slug+' ('+SRC+')', event: true}); } catch(_){}
     if (window.fbq) {
       e.preventDefault();
       fbq('trackCustom','StreamClick',{platform:a.dataset.p, release:slug, source:SRC});
