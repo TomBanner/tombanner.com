@@ -25,7 +25,7 @@
     var b = document.createElement("div"); b.className = "consent";
     b.innerHTML = '<p>We use a Meta cookie to see which ads bring listeners. <a href="/privacy/">Privacy</a></p><div><button data-c="no">No thanks</button><button data-c="yes" class="yes">OK</button></div>';
     b.addEventListener("click", function(e){ var v = e.target.dataset && e.target.dataset.c; if(!v) return; setC(v); b.remove(); if(v==="yes") loadPixel(); });
-    document.body.appendChild(b);
+    document.body.insertBefore(b, document.body.firstChild);
   }
 
   // ---- render ----
