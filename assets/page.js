@@ -6,13 +6,24 @@
   var icon = function(k){ return ICONS[k]? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[k]+'"/></svg>':''; };
   var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
 
-  // ---- consent + Meta pixel (loads only after Accept) ----
+  // ---- consent + Meta pixel (outside Europe: loads directly; Europe: only after Accept) ----
   var KEY = "tb-consent";
   // traffic source: Meta ads add fbclid; utm_source if set; else referrer or direct (stored for the visit)
   var SRC = (function(){ try {
     var q = new URLSearchParams(location.search), v = q.get('fbclid') ? 'meta_ad' : (q.get('utm_source') || '');
     if (!v) { v = sessionStorage.getItem('tb-src') || (document.referrer ? (new URL(document.referrer)).hostname.replace(/^www\./,'') : 'direct'); }
     sessionStorage.setItem('tb-src', v); return v; } catch(e){ return 'unknown'; } })();
+  // ad name + ad set name from Meta url_tags (utm_content / utm_term), kept for the visit
+  var UTM = (function(){ try {
+    var q = new URLSearchParams(location.search), c = (q.get('utm_content') || '').slice(0,100), t = (q.get('utm_term') || '').slice(0,100);
+    if (c || t) sessionStorage.setItem('tb-utm', JSON.stringify([c, t]));
+    var u = JSON.parse(sessionStorage.getItem('tb-utm') || '[]');
+    return (u[0] || u[1]) ? ' ad=' + (u[0] || '-') + ' set=' + (u[1] || '-') : ''; } catch(e){ return ''; } })();
+  // consent bar only for EU/EEA, UK and Switzerland (by browser time zone); unknown zone = show it
+  var EU = (function(){ try {
+    var z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (/^Europe\//.test(z) || /^(Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe|Faeroe)|Arctic\/Longyearbyen|Asia\/(Nicosia|Famagusta)|Africa\/Ceuta|America\/(Guadeloupe|Martinique|Cayenne|St_Barthelemy|Marigot)|Indian\/(Reunion|Mayotte))$/.test(z)) return true;
+    return !/^(America|Asia|Africa|Australia|Pacific|Indian|Antarctica|Atlantic)\//.test(z); } catch(e){ return true; } })();
   function getC(){ try { return localStorage.getItem(KEY); } catch(e){ return null; } }
   function setC(v){ try { localStorage.setItem(KEY, v); } catch(e){} }
   function loadPixel(){
@@ -21,6 +32,7 @@
     fbq('init', TB.PIXEL_ID); fbq('track','PageView',{release: slug, source: SRC});
   }
   function banner(){
+    if (!EU) { if (getC()!=="no") loadPixel(); return; }
     if (getC() || !TB.PIXEL_ID) { if (getC()==="yes") loadPixel(); return; }
     var b = document.createElement("div"); b.className = "consent";
     b.innerHTML = '<p>We use a Meta cookie to see which ads bring listeners. <a href="/privacy/">Privacy</a></p><div><button data-c="no">No thanks</button><button data-c="yes" class="yes">OK</button></div>';
@@ -42,7 +54,7 @@
   }
   document.addEventListener("click", function(e){
     var a = e.target.closest && e.target.closest("a.btn"); if(!a) return;
-    try { if (window.goatcounter && goatcounter.count) goatcounter.count({path: 'click/'+a.dataset.p+'/'+slug, title: a.dataset.p+' tap on '+slug+' ('+SRC+')', event: true}); } catch(_){}
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({path: 'click/'+a.dataset.p+'/'+slug, title: a.dataset.p+' tap on '+slug+' ('+SRC+')'+UTM, event: true}); } catch(_){}
     if (window.fbq) {
       e.preventDefault();
       fbq('trackCustom','StreamClick',{platform:a.dataset.p, release:slug, source:SRC});
