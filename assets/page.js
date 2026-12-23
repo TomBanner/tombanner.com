@@ -19,6 +19,16 @@
     if (c || t) sessionStorage.setItem('tb-utm', JSON.stringify([c, t]));
     var u = JSON.parse(sessionStorage.getItem('tb-utm') || '[]');
     return (u[0] || u[1]) ? ' ad=' + (u[0] || '-') + ' set=' + (u[1] || '-') : ''; } catch(e){ return ''; } })();
+  // per-ad counts for GoatCounter: 'ad-visit/<slug>/<ad>' once per ad click, 'ad-tap/<slug>/<ad>' on a Spotify tap
+  var AD = (function(){ try { return (JSON.parse(sessionStorage.getItem('tb-utm') || '[]')[0] || '').replace(/\//g, '-'); } catch(e){ return ''; } })();
+  function countAd(kind){ if (!AD || !slug) return; try { goatcounter.count({path: kind+'/'+slug+'/'+AD, title: kind+' '+AD, event: true}); } catch(_){} }
+  (function(){ try {
+    if (!AD || !new URLSearchParams(location.search).get('utm_content')) return;
+    var k = 'tb-adv-'+slug+'-'+AD; if (sessionStorage.getItem(k)) return;
+    var n = 0, t = setInterval(function(){
+      if (window.goatcounter && goatcounter.count) { clearInterval(t); sessionStorage.setItem(k, '1'); countAd('ad-visit'); }
+      else if (++n > 40) clearInterval(t);
+    }, 250); } catch(e){} })();
   // consent bar only for EU/EEA, UK and Switzerland (by browser time zone); unknown zone = show it
   var EU = (function(){ try {
     var z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
@@ -55,6 +65,7 @@
   document.addEventListener("click", function(e){
     var a = e.target.closest && e.target.closest("a.btn"); if(!a) return;
     try { if (window.goatcounter && goatcounter.count) goatcounter.count({path: 'click/'+a.dataset.p+'/'+slug, title: a.dataset.p+' tap on '+slug+' ('+SRC+')'+UTM, event: true}); } catch(_){}
+    if (a.dataset.p==='spotify') countAd('ad-tap');
     if (window.fbq) {
       e.preventDefault();
       fbq('trackCustom','StreamClick',{platform:a.dataset.p, release:slug, source:SRC});
